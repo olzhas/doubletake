@@ -1,0 +1,52 @@
+app-id: io.github.omarroth.doubletake
+runtime: org.freedesktop.Platform
+runtime-version: '26.08'
+sdk: org.freedesktop.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.golang
+command: doubletake
+
+# The default Flatpak D-Bus proxy permits access to desktop portals.
+finish-args:
+  - --share=network
+
+modules:
+  - name: doubletake
+    only-arches:
+      - x86_64
+    buildsystem: simple
+    build-options:
+      prepend-path: /usr/lib/sdk/golang/bin
+      env:
+        CGO_ENABLED: '1'
+        GOENV: 'off'
+        GOTOOLCHAIN: local
+        GOWORK: 'off'
+        GOPROXY: 'off'
+        GOSUMDB: 'off'
+        GOFLAGS: '-mod=vendor -trimpath -buildvcs=false'
+    build-commands:
+      - bash build-source.sh
+    sources:
+      - type: archive
+        url: https://codeload.github.com/omarroth/doubletake/tar.gz/3c768321b21e56b6a2581a498f1be56a98670e4d
+        sha256: f01e18fc12285c45f41cd4b43521d7717f99f583741632de80831efa92cd6de6
+        archive-type: tar-gzip
+      - type: patch
+        path: patches/0001-portal-only-capture.patch
+      - type: patch
+        path: patches/0002-foreground-video-sender.patch
+      - type: patch
+        path: patches/0003-go-security-updates.patch
+      - modules/go-sources.json
+      - type: file
+        path: modules/build-lock.json
+      - type: file
+        path: scripts/build-source.sh
+      - type: file
+        path: scripts/doubletake
+      - type: file
+        path: tests/portal_policy_test.go
+        dest: internal/airplay
+      - type: file
+        path: io.github.omarroth.doubletake.metainfo.xml

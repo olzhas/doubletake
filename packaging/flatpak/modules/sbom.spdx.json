@@ -1,0 +1,455 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "Doubletake Flatpak source and runtime inventory",
+  "documentNamespace": "https://spdx.org/spdxdocs/doubletake-flatpak-4c178caa9a588365c6abbd9c3ae23a1d195234ca4fc10a8f0e28aeb6defb74db",
+  "creationInfo": {
+    "creators": [
+      "Tool: doubletake-flatpak/write-dependency-lock.py"
+    ],
+    "created": "2026-11-27T23:30:50Z"
+  },
+  "documentDescribes": [
+    "SPDXRef-Doubletake"
+  ],
+  "comment": "Includes the Go module graph and pinned runtime refs. Runtime refs contain their own native components.",
+  "packages": [
+    {
+      "name": "Doubletake",
+      "versionInfo": "v0.7.0",
+      "SPDXID": "SPDXRef-Doubletake",
+      "downloadLocation": "https://codeload.github.com/omarroth/doubletake/tar.gz/3c768321b21e56b6a2581a498f1be56a98670e4d",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "LGPL-3.0-or-later",
+      "copyrightText": "NOASSERTION",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f01e18fc12285c45f41cd4b43521d7717f99f583741632de80831efa92cd6de6"
+        }
+      ],
+      "comment": "Upstream source with the downstream patches in this packaging repository."
+    },
+    {
+      "name": "github.com/aead/chacha20",
+      "versionInfo": "v0.0.0-20180709150244-8b13a72661da",
+      "SPDXID": "SPDXRef-GoModule-1",
+      "downloadLocation": "https://proxy.golang.org/github.com/aead/chacha20/@v/v0.0.0-20180709150244-8b13a72661da.zip",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b16187c03f4b29b84aaaf661f5e5dc7d15d66611e1b45b4add5fca42784ca74c"
+        }
+      ]
+    },
+    {
+      "name": "github.com/aead/chacha20poly1305",
+      "versionInfo": "v0.0.0-20201124145622-1a5aba2a8b29",
+      "SPDXID": "SPDXRef-GoModule-2",
+      "downloadLocation": "https://proxy.golang.org/github.com/aead/chacha20poly1305/@v/v0.0.0-20201124145622-1a5aba2a8b29.zip",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b64f1b8a5d4496584df2ec7db5cdb4752fb47ed29efcdf3fc63c11ee00f5b259"
+        }
+      ]
+    },
+    {
+      "name": "github.com/aead/poly1305",
+      "versionInfo": "v0.0.0-20180717145839-3fee0db0b635",
+      "SPDXID": "SPDXRef-GoModule-3",
+      "downloadLocation": "https://proxy.golang.org/github.com/aead/poly1305/@v/v0.0.0-20180717145839-3fee0db0b635.zip",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "8dc77a2ba9677a2342bfffdf9ed542149783792c68f22ffa21fd0b9ecabdf9d7"
+        }
+      ]
+    },
+    {
+      "name": "github.com/cenkalti/backoff",
+      "versionInfo": "v2.2.1+incompatible",
+      "SPDXID": "SPDXRef-GoModule-4",
+      "downloadLocation": "https://proxy.golang.org/github.com/cenkalti/backoff/@v/v2.2.1%2Bincompatible.zip",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f8196815a1b4d25e5b8158029d5264801fc8aa5ff128ccf30752fd169693d43b"
+        }
+      ]
+    },
+    {
+      "name": "github.com/danieljoos/wincred",
+      "versionInfo": "v1.2.3",
+      "SPDXID": "SPDXRef-GoModule-5",
+      "downloadLocation": "https://proxy.golang.org/github.com/danieljoos/wincred/@v/v1.2.3.zip",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "a24ece3a299344e6c6cb45da1b5c147e6b14d074a8cfedd7d66488a63ca9dbd5"
+        }
+      ]
+    },
+    {
+      "name": "github.com/godbus/dbus/v5",
+      "versionInfo": "v5.2.2",
+      "SPDXID": "SPDXRef-GoModule-6",
+      "downloadLocation": "https://proxy.golang.org/github.com/godbus/dbus/v5/@v/v5.2.2.zip",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "5c6f37c725a481fb0f1e7866ae273429525d8cc6a6cace87da28e53370f5596a"
+        }
+      ]
+    },
+    {
+      "name": "github.com/jclab-joseph/zeroconf",
+      "versionInfo": "v0.0.0-20231207120421-09af95e78527",
+      "SPDXID": "SPDXRef-GoModule-7",
+      "downloadLocation": "https://proxy.golang.org/github.com/jclab-joseph/zeroconf/@v/v0.0.0-20231207120421-09af95e78527.zip",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "004371ca61090b9c05547fccd55ab3f0e896eb72b6a994248d8c5a227291fd5b"
+        }
+      ]
+    },
+    {
+      "name": "github.com/jfreymuth/pulse",
+      "versionInfo": "v0.1.3",
+      "SPDXID": "SPDXRef-GoModule-8",
+      "downloadLocation": "https://proxy.golang.org/github.com/jfreymuth/pulse/@v/v0.1.3.zip",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b1dd2f3eb988c2e4057a41e337dd3e75aa968abf18f0f9902ca3f977642bd939"
+        }
+      ]
+    },
+    {
+      "name": "github.com/miekg/dns",
+      "versionInfo": "v1.1.62",
+      "SPDXID": "SPDXRef-GoModule-9",
+      "downloadLocation": "https://proxy.golang.org/github.com/miekg/dns/@v/v1.1.62.zip",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "468b7ffd2c69396ba98f1266d43f75251aaf8c6371b059c345611d63f4c5cd62"
+        }
+      ]
+    },
+    {
+      "name": "github.com/zalando/go-keyring",
+      "versionInfo": "v0.2.8",
+      "SPDXID": "SPDXRef-GoModule-10",
+      "downloadLocation": "https://proxy.golang.org/github.com/zalando/go-keyring/@v/v0.2.8.zip",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "af9d1310d6e1eaadb6c975f2f9b1c22c8a2d1ea2497645f5ee62eac26472c97a"
+        }
+      ]
+    },
+    {
+      "name": "golang.org/x/crypto",
+      "versionInfo": "v0.62.0",
+      "SPDXID": "SPDXRef-GoModule-11",
+      "downloadLocation": "https://proxy.golang.org/golang.org/x/crypto/@v/v0.62.0.zip",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "0dc2d6be83f19bd73f4a9e241b61eefcb4d5064dcfe3553ebf336af17a34d1c3"
+        }
+      ]
+    },
+    {
+      "name": "golang.org/x/mod",
+      "versionInfo": "v0.44.0",
+      "SPDXID": "SPDXRef-GoModule-12",
+      "downloadLocation": "https://proxy.golang.org/golang.org/x/mod/@v/v0.44.0.zip",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "8affc4bf325b5460f294b757d51a7a33cecd9419ab212a7f42a411f6e99429ad"
+        }
+      ]
+    },
+    {
+      "name": "golang.org/x/net",
+      "versionInfo": "v0.65.0",
+      "SPDXID": "SPDXRef-GoModule-13",
+      "downloadLocation": "https://proxy.golang.org/golang.org/x/net/@v/v0.65.0.zip",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b3aebf558583782a18b000993e0c0c0322fd011db5170718cc4650a4c4dab36b"
+        }
+      ]
+    },
+    {
+      "name": "golang.org/x/sync",
+      "versionInfo": "v0.25.0",
+      "SPDXID": "SPDXRef-GoModule-14",
+      "downloadLocation": "https://proxy.golang.org/golang.org/x/sync/@v/v0.25.0.zip",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "c27da17d7e217dec0c2f8c715e5ce2b92815fa76fc08da13c41a73dd6a67dfe0"
+        }
+      ]
+    },
+    {
+      "name": "golang.org/x/sys",
+      "versionInfo": "v0.51.0",
+      "SPDXID": "SPDXRef-GoModule-15",
+      "downloadLocation": "https://proxy.golang.org/golang.org/x/sys/@v/v0.51.0.zip",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "10f9cb628114e11cc863455fadc93013e1b666dc99267c37eb9125dabab4b02c"
+        }
+      ]
+    },
+    {
+      "name": "golang.org/x/tools",
+      "versionInfo": "v0.53.0",
+      "SPDXID": "SPDXRef-GoModule-16",
+      "downloadLocation": "https://proxy.golang.org/golang.org/x/tools/@v/v0.53.0.zip",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "8709a234f7409f076fe077d6ff68952202a7a238b7212d094458efe988e7861c"
+        }
+      ]
+    },
+    {
+      "name": "howett.net/plist",
+      "versionInfo": "v1.0.1",
+      "SPDXID": "SPDXRef-GoModule-17",
+      "downloadLocation": "https://proxy.golang.org/howett.net/plist/@v/v1.0.1.zip",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "a73da26d715d28d6086411893d10d9efdf7c023f208518180aeaec7da7485a21"
+        }
+      ]
+    },
+    {
+      "name": "org.freedesktop.Platform",
+      "versionInfo": "26.08/x86_64@55c0997eecae4eeeb6701b6f95c830388eee17280bb4d9e48f5e50368200188b",
+      "SPDXID": "SPDXRef-FlatpakRef-1",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "org.freedesktop.Sdk",
+      "versionInfo": "26.08/x86_64@70c90e913d4355dc4295e354e5ea9e163317782fbbf9795ece52f96079637dce",
+      "SPDXID": "SPDXRef-FlatpakRef-2",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "org.freedesktop.Sdk.Extension.golang",
+      "versionInfo": "26.08/x86_64@0ebfbd87edd4df75b5dde4830637eed2a5d860b136fc772579554256aa1fe547",
+      "SPDXID": "SPDXRef-FlatpakRef-3",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "org.freedesktop.Platform.codecs-extra",
+      "versionInfo": "26.08-extra/x86_64@489bb3dc0967e14c50213a9b64724fa2ff16e41a592af1191e779979257e8db2",
+      "SPDXID": "SPDXRef-FlatpakRef-4",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-Doubletake",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-GoModule-1"
+    },
+    {
+      "spdxElementId": "SPDXRef-Doubletake",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-GoModule-2"
+    },
+    {
+      "spdxElementId": "SPDXRef-Doubletake",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-GoModule-3"
+    },
+    {
+      "spdxElementId": "SPDXRef-Doubletake",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-GoModule-4"
+    },
+    {
+      "spdxElementId": "SPDXRef-Doubletake",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-GoModule-5"
+    },
+    {
+      "spdxElementId": "SPDXRef-Doubletake",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-GoModule-6"
+    },
+    {
+      "spdxElementId": "SPDXRef-Doubletake",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-GoModule-7"
+    },
+    {
+      "spdxElementId": "SPDXRef-Doubletake",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-GoModule-8"
+    },
+    {
+      "spdxElementId": "SPDXRef-Doubletake",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-GoModule-9"
+    },
+    {
+      "spdxElementId": "SPDXRef-Doubletake",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-GoModule-10"
+    },
+    {
+      "spdxElementId": "SPDXRef-Doubletake",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-GoModule-11"
+    },
+    {
+      "spdxElementId": "SPDXRef-Doubletake",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-GoModule-12"
+    },
+    {
+      "spdxElementId": "SPDXRef-Doubletake",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-GoModule-13"
+    },
+    {
+      "spdxElementId": "SPDXRef-Doubletake",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-GoModule-14"
+    },
+    {
+      "spdxElementId": "SPDXRef-Doubletake",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-GoModule-15"
+    },
+    {
+      "spdxElementId": "SPDXRef-Doubletake",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-GoModule-16"
+    },
+    {
+      "spdxElementId": "SPDXRef-Doubletake",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-GoModule-17"
+    },
+    {
+      "spdxElementId": "SPDXRef-FlatpakRef-1",
+      "relationshipType": "RUNTIME_DEPENDENCY_OF",
+      "relatedSpdxElement": "SPDXRef-Doubletake"
+    },
+    {
+      "spdxElementId": "SPDXRef-FlatpakRef-2",
+      "relationshipType": "BUILD_DEPENDENCY_OF",
+      "relatedSpdxElement": "SPDXRef-Doubletake"
+    },
+    {
+      "spdxElementId": "SPDXRef-FlatpakRef-3",
+      "relationshipType": "BUILD_DEPENDENCY_OF",
+      "relatedSpdxElement": "SPDXRef-Doubletake"
+    },
+    {
+      "spdxElementId": "SPDXRef-FlatpakRef-4",
+      "relationshipType": "RUNTIME_DEPENDENCY_OF",
+      "relatedSpdxElement": "SPDXRef-Doubletake"
+    }
+  ]
+}

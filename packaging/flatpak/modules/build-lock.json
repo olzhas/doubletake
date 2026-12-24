@@ -1,0 +1,22 @@
+{
+  "application": {
+    "version": "v0.7.0",
+    "commit": "3c768321b21e56b6a2581a498f1be56a98670e4d",
+    "archive_sha256": "f01e18fc12285c45f41cd4b43521d7717f99f583741632de80831efa92cd6de6",
+    "source_date_epoch": 1795822250
+  },
+  "go": {
+    "toolchain": "go1.27.5",
+    "go.mod": "2ea375df964a1226003524cbc83272149d37076fd105a7cd87d6ad22a640f4b8",
+    "go.sum": "991e586036b7416bfea7ca044ab94239a1e02b79627b73ac8e90c7746f176fe9"
+  },
+  "flathub": {
+    "remote": "https://dl.flathub.org/repo/flathub.flatpakrepo",
+    "refs": {
+      "runtime/org.freedesktop.Platform/x86_64/26.08": "55c0997eecae4eeeb6701b6f95c830388eee17280bb4d9e48f5e50368200188b",
+      "runtime/org.freedesktop.Sdk/x86_64/26.08": "70c90e913d4355dc4295e354e5ea9e163317782fbbf9795ece52f96079637dce",
+      "runtime/org.freedesktop.Sdk.Extension.golang/x86_64/26.08": "0ebfbd87edd4df75b5dde4830637eed2a5d860b136fc772579554256aa1fe547",
+      "runtime/org.freedesktop.Platform.codecs-extra/x86_64/26.08-extra": "489bb3dc0967e14c50213a9b64724fa2ff16e41a592af1191e779979257e8db2"
+    }
+  }
+}

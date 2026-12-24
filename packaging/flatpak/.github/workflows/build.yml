@@ -1,0 +1,57 @@
+name: Build Doubletake Flatpak
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-26.08@sha256:da1a416ff36581a49002a90a5c02450b0b402f3c7334a3810e359d845ae293dd
+      options: --privileged
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Validate manifest and metadata
+        run: scripts/build.sh audit
+      - name: Fetch signed runtime snapshots
+        run: scripts/build.sh deps
+      - name: Build, vet and test offline
+        run: scripts/build.sh build
+      - name: Run sandbox regression tests
+        run: scripts/build.sh test
+      - name: Bundle app and verify per-user installation
+        run: |
+          scripts/build.sh bundle
+          export FLATPAK_USER_DIR="$PWD/.work/flatpak"
+          dbus-run-session -- flatpak install --user --noninteractive --assumeyes \
+            --reinstall --no-deps --no-related ./dist/doubletake.flatpak
+          scripts/audit-permissions.sh installed
+          dbus-run-session -- flatpak run --user io.github.omarroth.doubletake -version
+      - name: Archive packaging source and check digests
+        run: |
+          git archive --format=tar.gz --prefix=doubletake-flatpak/ \
+            --output=dist/doubletake-flatpak-source.tar.gz HEAD
+          cd dist
+          sha256sum doubletake-flatpak-source.tar.gz >> SHA256SUMS
+          sha256sum --check --strict SHA256SUMS
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: doubletake-flatpak-x86_64
+          if-no-files-found: error
+          path: |
+            dist/doubletake.flatpak
+            dist/doubletake-flatpak-source.tar.gz
+            dist/SHA256SUMS
+            dist/sbom.spdx.json
