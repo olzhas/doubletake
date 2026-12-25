@@ -314,6 +314,7 @@ func startPrivatePortalBus(t *testing.T) (*dbus.Conn, *dbus.Conn) {
 		stop()
 		t.Fatal("private dbus-daemon returned an empty address")
 	}
+	t.Setenv("DBUS_SESSION_BUS_ADDRESS", address)
 
 	service, err := dbus.Connect(address)
 	if err != nil {
