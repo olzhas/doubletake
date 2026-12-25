@@ -31,8 +31,19 @@ func TestSenderProfile(t *testing.T) {
 			t.Errorf("unexpected visibility of -%s", name)
 		}
 	}
+	if strings.Contains(help, "-check-capture") != flatpakBuild {
+		t.Fatal("unexpected visibility of -check-capture")
+	}
 	if !flatpakBuild {
 		return
+	}
+	t.Setenv("XDG_SESSION_TYPE", "x11")
+	t.Setenv("DISPLAY", "")
+	if out, err := run("-check-capture"); err == nil || !strings.Contains(out, "--socket=x11") {
+		t.Fatalf("expected instructions for enabling X11: %v\n%s", err, out)
+	}
+	if out, err := run("-check-capture", "-test"); err == nil || !strings.Contains(out, "cannot be combined") {
+		t.Fatalf("expected rejection of synthetic capture: %v\n%s", err, out)
 	}
 	for _, value := range []string{"1280x720", "h264", "none"} {
 		if !strings.Contains(help, "(default \""+value+"\")") {
@@ -46,5 +57,23 @@ func TestSenderProfile(t *testing.T) {
 	}
 	if out, err := run("-no-audio=false", "-fps=0"); err == nil || !strings.Contains(out, "audio is unavailable") {
 		t.Errorf("expected rejection of audio: %v\n%s", err, out)
+	}
+}
+
+func TestFlatpakPortalOnly(t *testing.T) {
+	for _, tc := range []struct {
+		session, display string
+		portal, wantErr  bool
+	}{
+		{"x11", ":99.0", false, false},
+		{"x11", "", false, true},
+		{"wayland", ":0", true, false},
+		{"wayland", "", true, false},
+		{"", ":0", true, false},
+	} {
+		portal, err := flatpakPortalOnly(tc.session, tc.display)
+		if portal != tc.portal || (err != nil) != tc.wantErr {
+			t.Errorf("session %q, display %q: got portal=%t, err=%v", tc.session, tc.display, portal, err)
+		}
 	}
 }
