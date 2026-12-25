@@ -3,7 +3,7 @@
 ## Build and test
 
 `make` builds the dynamically linked sender and static controller in `bin/`.
-Go 1.25+, a C compiler, `pkg-config`, and development headers for GStreamer 1.16+
+Go 1.26+, a C compiler, `pkg-config`, and development headers for GStreamer 1.16+
 and FDK-AAC are required. Runtime packages are listed in the [README](../README.md).
 
 ```sh
@@ -166,7 +166,7 @@ defaults to the source commit's timestamp. CI checks staged installation,
 uninstallation, reproducible repacking, and completion against actual command
 help, including Ubuntu 20.04's bash-completion version.
 
-CI tests Go 1.25 and the current stable toolchain on both Linux architectures
+CI tests Go 1.26 and the current stable toolchain on both Linux architectures
 and builds the Linux release binaries on Ubuntu 20.04.
 
 The macOS and Windows release archives contain the executable and license
