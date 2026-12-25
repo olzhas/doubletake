@@ -102,6 +102,18 @@ func parseVideoTarget(value string) (videoTarget, error) {
 	return target, nil
 }
 
+// A Wayland desktop may also expose DISPLAY through XWayland. Only use
+// direct X11 capture in an X11 session with explicit socket access.
+func flatpakPortalOnly(session, display string) (bool, error) {
+	if session != "x11" {
+		return true, nil
+	}
+	if display == "" {
+		return false, errors.New("X11 capture requires display access. Run flatpak run --socket=x11 io.github.omarroth.doubletake [flags]")
+	}
+	return false, nil
+}
+
 func main() {
 	if len(os.Args) > 1 && os.Args[1] == "ctl" {
 		if flatpakBuild {
@@ -119,9 +131,11 @@ func main() {
 	}
 	// Register unsupported flags on an unparsed set so their defaults remain
 	// available to the shared sender, but they cannot be selected or advertised.
+	var checkCapture bool
 	native := flag.CommandLine
 	resolution, encoder, codec := "max", "auto", "auto"
 	if flatpakBuild {
+		flag.BoolVar(&checkCapture, "check-capture", false, "Test screen capture and encoding locally without connecting to a receiver")
 		native = flag.NewFlagSet("native", flag.ContinueOnError)
 		resolution, encoder, codec = "1280x720", "none", "h264"
 	} else if handled, err := airplay.RunAudioOutputGuard(os.Args[1:]); handled {
@@ -288,6 +302,44 @@ func main() {
 		log.Println("forced exit")
 		os.Exit(1)
 	}()
+
+	captureCfg := airplay.CaptureConfig{
+		FPS:           *fps,
+		Bitrate:       *bitrate,
+		HWAccel:       *hwaccel,
+		VideoCodec:    airplay.VideoCodec(*videoCodec),
+		MediaSource:   *videoSource,
+		X11WindowID:   xid,
+		X11WindowName: *x11WindowName,
+		ShowCursor:    !*noCursor,
+	}
+	if checkCapture && *testMode {
+		log.Fatal("-check-capture tests the desktop and cannot be combined with -test")
+	}
+	if flatpakBuild && !*testMode {
+		captureCfg.PortalOnly, err = flatpakPortalOnly(os.Getenv("XDG_SESSION_TYPE"), os.Getenv("DISPLAY"))
+		if err != nil {
+			log.Fatal(err)
+		}
+	}
+	if checkCapture {
+		captureCfg.MaxWidth, captureCfg.MaxHeight = targetVideo.width, targetVideo.height
+		if captureCfg.VideoCodec == airplay.VideoCodecAuto {
+			captureCfg.VideoCodec = airplay.VideoCodecH264
+		}
+		capture, err := airplay.StartCapture(ctx, captureCfg)
+		if err != nil {
+			log.Fatalf("capture check failed: %v", err)
+		}
+		format := capture.Format()
+		capture.Stop()
+		source := "X11"
+		if captureCfg.PortalOnly {
+			source = "ScreenCast portal"
+		}
+		fmt.Printf("%s capture OK (%s, %s)\n", source, format.Codec, format.Encoder)
+		return
+	}
 
 	var addr string
 	var advertisement *airplay.AirPlayDevice
@@ -609,17 +661,6 @@ func main() {
 	// but delay encoder startup until control SETUP returns session-time display
 	// information. Some current receivers omit displays before that session
 	// exists; committing the pipeline earlier silently selects the 720p fallback.
-	captureCfg := airplay.CaptureConfig{
-		FPS:           *fps,
-		Bitrate:       *bitrate,
-		HWAccel:       *hwaccel,
-		VideoCodec:    airplay.VideoCodec(*videoCodec),
-		MediaSource:   *videoSource,
-		X11WindowID:   xid,
-		X11WindowName: *x11WindowName,
-		ShowCursor:    !*noCursor,
-		PortalOnly:    flatpakBuild,
-	}
 	if *testMode {
 		if *noAudio {
 			log.Println("using synthetic video for debugging")
@@ -631,7 +672,7 @@ func main() {
 		if *testMode {
 			return airplay.PrepareTestCapture(ctx, cfg)
 		}
-		if cfg.MediaSource != "" || cfg.PortalOnly {
+		if cfg.MediaSource != "" || flatpakBuild {
 			return airplay.PrepareCapture(ctx, cfg)
 		}
 		restoreToken := ""
