@@ -23,7 +23,7 @@ jobs:
       fail-fast: false
       matrix:
         runner: [ubuntu-latest, ubuntu-24.04-arm]
-        go: ['1.25.x', stable]
+        go: ['1.26.x', stable]
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v7

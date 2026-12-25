@@ -86,7 +86,7 @@ See the [native capture compatibility notes](docs/compatibility.md#builds-withou
 
 ## Build from source
 
-Requires Go 1.25+, a C compiler, `pkg-config`, and GStreamer/FDK-AAC development headers.
+Requires Go 1.26+, a C compiler, `pkg-config`, and GStreamer/FDK-AAC development headers.
 On Ubuntu/Debian, install these in addition to the runtime packages:
 
 ```sh
