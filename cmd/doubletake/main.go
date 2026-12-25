@@ -104,13 +104,27 @@ func parseVideoTarget(value string) (videoTarget, error) {
 
 func main() {
 	if len(os.Args) > 1 && os.Args[1] == "ctl" {
+		if flatpakBuild {
+			log.Fatal("daemon control is unavailable in this Flatpak")
+		}
 		os.Exit(daemoncli.Run("doubletake ctl", os.Args[2:]))
 	}
 	flag.Usage = func() {
-		fmt.Fprintln(flag.CommandLine.Output(), "Usage: doubletake [flags] or doubletake ctl [flags] COMMAND")
+		usage := "Usage: doubletake [flags]"
+		if !flatpakBuild {
+			usage += " or doubletake ctl [flags] COMMAND"
+		}
+		fmt.Fprintln(flag.CommandLine.Output(), usage)
 		flag.PrintDefaults()
 	}
-	if handled, err := airplay.RunAudioOutputGuard(os.Args[1:]); handled {
+	// Register unsupported flags on an unparsed set so their defaults remain
+	// available to the shared sender, but they cannot be selected or advertised.
+	native := flag.CommandLine
+	resolution, encoder, codec := "max", "auto", "auto"
+	if flatpakBuild {
+		native = flag.NewFlagSet("native", flag.ContinueOnError)
+		resolution, encoder, codec = "1280x720", "none", "h264"
+	} else if handled, err := airplay.RunAudioOutputGuard(os.Args[1:]); handled {
 		if err != nil {
 			log.Printf("[AUDIO] output guard: %v", err)
 			os.Exit(1)
@@ -120,35 +134,40 @@ func main() {
 	showVersion := flag.Bool("version", false, "Show version and exit")
 	target := flag.String("target", "", "AirPlay receiver IP address or hostname")
 	port := flag.Int("port", 7000, "AirPlay port")
-	code := flag.String("code", "", "Pairing code shown on the receiver; prefer $DOUBLETAKE_CODE")
-	credFile := flag.String("creds", airplay.DefaultCredentialsPath(), "Path to saved pairing credentials")
-	credBackend := flag.String("cred-backend", "file", "Credential storage backend: file or keyring (system keyring via Secret Service)")
+	code := native.String("code", "", "Pairing code shown on the receiver; prefer $DOUBLETAKE_CODE")
+	credFile := native.String("creds", airplay.DefaultCredentialsPath(), "Path to saved pairing credentials")
+	credBackend := native.String("cred-backend", "file", "Credential storage backend: file or keyring (system keyring via Secret Service)")
 	forcePair := flag.Bool("pair", false, "Force new pairing even if credentials exist")
 	expectedDeviceID := flag.String("device-id", "", "Device ID of the receiver meant, e.g. from discovery. Its saved pairing applies even if the device at -target names itself differently, and such a device is refused")
 	fps := flag.Int("fps", 30, "Frames per second")
-	resolution := "max"
-	flag.StringVar(&resolution, "resolution", "max", "Target video canvas: max or WIDTHxHEIGHT[@REFRESH] (highest usable receiver mode by default)")
-	flag.StringVar(&resolution, "s", "max", "Alias for -resolution")
+	flag.StringVar(&resolution, "resolution", resolution, "Target video canvas: max or WIDTHxHEIGHT[@REFRESH]")
+	flag.StringVar(&resolution, "s", resolution, "Alias for -resolution")
 	bitrate := flag.Int("bitrate", 0, "Video bitrate in kbps (0 = automatic adaptive budget)")
 	targetLatencyMs := flag.Int("target-latency-ms", 0, "Joint audio/video playout latency in milliseconds (0 = connection profile; daemon mirrors use 250 ms and direct audio uses 2 s)")
-	hwaccel := flag.String("hwaccel", "auto", "Encoder: auto, nvenc, vaapi, v4l2, openh264, none (x264/x265)")
-	videoCodec := flag.String("video-codec", "auto", "Screen codec: auto, h264, or hevc (auto selects the highest usable receiver mode)")
+	hwaccel := flag.String("hwaccel", encoder, "Encoder: auto, nvenc, vaapi, v4l2, openh264, none (x264/x265)")
+	videoCodec := flag.String("video-codec", codec, "Screen codec: auto, h264, or hevc (auto selects the highest usable receiver mode)")
 	testMode := flag.Bool("test", false, "Use synthetic video instead of screen capture for debugging")
-	videoSource := flag.String("video-source", "", "Play media from a file, HTTP(S) URL, or - for stdin (requires a GStreamer build)")
-	audioSource := flag.String("audio-source", string(airplay.DefaultAudioSource), "Desktop audio source: monitor (copy default output) or output (selectable doubletake output)")
-	noAudio := flag.Bool("no-audio", false, "Disable audio streaming")
-	noVideo := flag.Bool("no-video", false, "Stream audio only to a receiver with a supported audio endpoint")
+	videoSource := native.String("video-source", "", "Play media from a file, HTTP(S) URL, or - for stdin (requires a GStreamer build)")
+	audioSource := native.String("audio-source", string(airplay.DefaultAudioSource), "Desktop audio source: monitor (copy default output) or output (selectable doubletake output)")
+	noAudio := flag.Bool("no-audio", flatpakBuild, "Disable audio streaming")
+	noVideo := native.Bool("no-video", false, "Stream audio only to a receiver with a supported audio endpoint")
 	portRange := flag.String("port-range", "", "Local UDP port range for receiver timing/audio (e.g. \"60000-60010\"); empty = OS ephemeral. Needs at least 3 ports.")
-	debug := flag.Bool("debug", false, "Enable verbose debug logging")
-	daemonize := flag.Bool("daemonize", false, "Run as background daemon with Unix socket control interface")
-	socketPath := flag.String("socket", daemon.DefaultSocketPath(), "Unix socket path for daemon control interface")
-	x11WindowID := flag.String("x11-window-id", "", "X11 window id to capture, decimal or 0xhex")
-	x11WindowName := flag.String("x11-window-name", "", "X11 window name to capture; prefer -x11-window-id")
+	debug := native.Bool("debug", false, "Enable verbose debug logging")
+	daemonize := native.Bool("daemonize", false, "Run as background daemon with Unix socket control interface")
+	socketPath := native.String("socket", daemon.DefaultSocketPath(), "Unix socket path for daemon control interface")
+	x11WindowID := native.String("x11-window-id", "", "X11 window id to capture, decimal or 0xhex")
+	x11WindowName := native.String("x11-window-name", "", "X11 window name to capture; prefer -x11-window-id")
 	noCursor := flag.Bool("no-cursor", false, "Don't show the mouse cursor in the captured video")
 	flag.Parse()
 	if *showVersion {
 		fmt.Printf("doubletake %s\n", version.String())
 		return
+	}
+	if flatpakBuild && !*noAudio {
+		log.Fatal("audio is unavailable in this Flatpak")
+	}
+	if flatpakBuild && flag.NArg() != 0 {
+		log.Fatal("unexpected positional arguments; see -help")
 	}
 	if *noVideo && *noAudio {
 		log.Fatal("-no-video and -no-audio cannot be used together")
@@ -198,11 +217,16 @@ func main() {
 	if err != nil {
 		log.Fatalf("invalid -port-range: %v", err)
 	}
-	// The environment wins over the flag: it keeps the code out of shell history
-	// and out of `ps`, where a command line is readable by other users.
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	// Flatpak always prompts. Native builds prefer the environment over
+	// exposing the pairing code on the command line.
 	credential := *code
-	if env := os.Getenv("DOUBLETAKE_CODE"); env != "" {
-		credential = env
+	if !flatpakBuild {
+		if env := os.Getenv("DOUBLETAKE_CODE"); env != "" {
+			credential = env
+		}
 	}
 	requirePromptInput := func() {
 		if *videoSource == "-" {
@@ -211,7 +235,7 @@ func main() {
 	}
 	readPairingCredential := func(prompt string) string {
 		requirePromptInput()
-		return readCredential(bufio.NewReader(os.Stdin), prompt)
+		return readCredential(ctx, bufio.NewReader(os.Stdin), prompt)
 	}
 
 	airplay.SetTargetLatency(time.Duration(*targetLatencyMs) * time.Millisecond)
@@ -241,9 +265,6 @@ func main() {
 		})
 		return
 	}
-
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
 
 	xid, err := parseXID(*x11WindowID)
 	if err != nil {
@@ -465,7 +486,7 @@ func main() {
 			if credential == "" {
 				requirePromptInput()
 			}
-			value = credentialOrPrompt(credential, client, expectPIN)
+			value = credentialOrPrompt(ctx, credential, client, expectPIN)
 		}
 		// AirPlay uses the same user-entered value for pair-setup and, on
 		// password-protected receivers, the later HTTP Digest challenge.
@@ -494,7 +515,7 @@ func main() {
 			// A PIN is shown afresh each time, so a preset -code cannot be it:
 			// show one and ask for it.
 			requirePromptInput()
-			code = credentialOrPrompt("", client, true)
+			code = credentialOrPrompt(ctx, "", client, true)
 		}
 		if err := client.PairWithCode(ctx, code); err != nil {
 			log.Fatalf("pairing failed: %v", err)
@@ -597,6 +618,7 @@ func main() {
 		X11WindowID:   xid,
 		X11WindowName: *x11WindowName,
 		ShowCursor:    !*noCursor,
+		PortalOnly:    flatpakBuild,
 	}
 	if *testMode {
 		if *noAudio {
@@ -606,11 +628,11 @@ func main() {
 		}
 	}
 	prepareCapture := func(cfg airplay.CaptureConfig) (*airplay.CapturePreparation, error) {
-		if cfg.MediaSource != "" {
-			return airplay.PrepareCapture(ctx, cfg)
-		}
 		if *testMode {
 			return airplay.PrepareTestCapture(ctx, cfg)
+		}
+		if cfg.MediaSource != "" || cfg.PortalOnly {
+			return airplay.PrepareCapture(ctx, cfg)
 		}
 		restoreToken := ""
 		if creds := credStore.Lookup(info.DeviceID); creds != nil {
@@ -693,7 +715,7 @@ func main() {
 		log.Printf("screen capture started at %dx%d using %s", width, height, codec)
 		return airplay.VideoPreparationResult{MinimumVideoLead: liveVideoLead}, nil
 	}
-	defer func() {
+	closeCapture := func() {
 		capturePreparation.Close()
 		if capture != nil {
 			capture.Stop()
@@ -701,7 +723,8 @@ func main() {
 				<-broadcastDone
 			}
 		}
-	}()
+	}
+	defer closeCapture()
 
 	session, err := client.SetupMirrorWithCalibratedVideoPreparation(ctx, streamCfg, prepareVideo)
 	if errors.Is(err, airplay.ErrCredentialsRequired) {
@@ -723,6 +746,7 @@ func main() {
 		session, err = client.SetupMirrorWithCalibratedVideoPreparation(ctx, streamCfg, prepareVideo)
 	}
 	if err != nil {
+		closeCapture()
 		log.Fatalf("mirror setup failed: %v", err)
 	}
 	if *videoSource != "" {
@@ -740,6 +764,8 @@ func main() {
 		return
 	}
 	if capture == nil || broadcast == nil {
+		closeCapture()
+		_ = session.Close()
 		log.Fatal("mirror setup completed without preparing video capture")
 	}
 	defer session.Close()
@@ -775,6 +801,8 @@ func main() {
 	// buffer pool. StreamFrames waits for the next parameter sets and keyframe.
 	videoSink, err := broadcast.AddBackpressuredSink()
 	if err != nil {
+		closeCapture()
+		_ = session.Close()
 		log.Fatalf("attach video stream: %v", err)
 	}
 	defer videoSink.Close()
@@ -815,7 +843,7 @@ func discoverAudioTarget(ctx context.Context, target string, port int) (*airplay
 func streamAudioOnly(ctx context.Context, device airplay.AirPlayDevice, config airplay.AudioOnlyConfig, testMode bool, route airplay.AudioSource, store *airplay.CredentialStore, expectedID string) error {
 	session, err := airplay.OpenAudioOnly(ctx, device, config, store, expectedID)
 	if errors.Is(err, airplay.ErrCredentialsRequired) && config.Password == "" && ctx.Err() == nil {
-		config.Password = readCredential(bufio.NewReader(os.Stdin), "Enter the receiver's configured password: ")
+		config.Password = readCredential(ctx, bufio.NewReader(os.Stdin), "Enter the receiver's configured password: ")
 		if config.Password == "" {
 			return errors.New("password cannot be empty")
 		}
@@ -840,7 +868,7 @@ func streamAudioOnly(ctx context.Context, device airplay.AirPlayDevice, config a
 // an on-screen PIN (or the user explicitly requested fresh pairing). A successful
 // /pair-pin-start response alone cannot distinguish a PIN from a fixed password,
 // so an unadvertised fallback keeps its prompt deliberately generic.
-func credentialOrPrompt(value string, client *airplay.AirPlayClient, expectPIN bool) string {
+func credentialOrPrompt(ctx context.Context, value string, client *airplay.AirPlayClient, expectPIN bool) string {
 	if value != "" {
 		return value
 	}
@@ -850,7 +878,7 @@ func credentialOrPrompt(value string, client *airplay.AirPlayClient, expectPIN b
 	if displayErr != nil {
 		log.Printf("warning: failed to trigger PIN display: %v", displayErr)
 	}
-	credential := readCredential(reader, pairingCredentialPrompt(expectPIN, displayErr))
+	credential := readCredential(ctx, reader, pairingCredentialPrompt(expectPIN, displayErr))
 	if credential == "" {
 		log.Fatal("pairing credential cannot be empty")
 	}
@@ -881,13 +909,21 @@ func forcePairUsesTransient(info *airplay.ReceiverInfo) bool {
 		info.RequiredPairingCredential() == airplay.PairingCredentialNone
 }
 
-func readCredential(reader *bufio.Reader, prompt string) string {
+func readCredential(ctx context.Context, reader *bufio.Reader, prompt string) string {
+	if restore := hideCredentialInput(ctx); restore != nil {
+		defer restore()
+		defer fmt.Println()
+	}
 	fmt.Print(prompt)
 	// Read the whole line rather than using fmt.Scanln, which stops at the
 	// first space and would silently truncate a password containing one.
 	line, err := reader.ReadString('\n')
 	if err != nil && !errors.Is(err, io.EOF) {
-		log.Fatalf("failed to read credential: %v", err)
+		if !flatpakBuild {
+			log.Fatalf("failed to read credential: %v", err)
+		}
+		log.Printf("failed to read credential: %v", err)
+		return ""
 	}
 	line = strings.TrimRight(line, "\r\n")
 	return line
