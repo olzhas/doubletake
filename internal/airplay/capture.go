@@ -42,6 +42,9 @@ type CaptureConfig struct {
 
 	ShowCursor bool // show the mouse cursor in the captured video (Wayland and X11)
 
+	// PortalOnly uses a fresh portal grant without opening a display socket.
+	PortalOnly bool
+
 	RestoreToken     string
 	SaveRestoreToken func(string) error
 
@@ -257,13 +260,21 @@ func PrepareCapture(ctx context.Context, cfg CaptureConfig) (*CapturePreparation
 		return nil, err
 	}
 	if !HasInProcessGStreamer() {
+		if cfg.PortalOnly {
+			return nil, fmt.Errorf("portal capture requires GStreamer")
+		}
 		if cfg.MediaSource != "" {
 			return nil, ErrMediaPlaybackRequiresGStreamer
 		}
 		return prepareNativeVideo(ctx, cfg, false)
 	}
 	kind := capturePreparationX11
-	if cfg.MediaSource != "" {
+	if cfg.PortalOnly {
+		if cfg.MediaSource != "" || cfg.X11WindowID != 0 || cfg.X11WindowName != "" {
+			return nil, fmt.Errorf("portal capture does not accept media or X11 sources")
+		}
+		kind = capturePreparationWayland
+	} else if cfg.MediaSource != "" {
 		kind = capturePreparationMedia
 	} else if nativeDesktopSource(runtime.GOOS, cfg.ShowCursor) != nil {
 		kind = capturePreparationNativeDesktop
@@ -340,10 +351,12 @@ func PrepareCapture(ctx context.Context, cfg CaptureConfig) (*CapturePreparation
 	if !hasGstElement("pipewiresrc") {
 		return nil, fmt.Errorf("GStreamer 'pipewiresrc' plugin not found; install gst-pipewire")
 	}
-	if err := probeWaylandDisplay(ctx, os.Getenv("WAYLAND_DISPLAY")); err != nil {
-		return nil, err
+	if !cfg.PortalOnly {
+		if err := probeWaylandDisplay(ctx, os.Getenv("WAYLAND_DISPLAY")); err != nil {
+			return nil, err
+		}
 	}
-	nodeID, pwFd, portal, restoreToken, err := requestScreencast(ctx, cfg.RestoreToken, cfg.ShowCursor, &preparation.streamSize, func(source SourceInfo) {
+	nodeID, pwFd, portal, restoreToken, err := requestScreencast(ctx, cfg.PortalOnly, cfg.RestoreToken, cfg.ShowCursor, &preparation.streamSize, func(source SourceInfo) {
 		preparation.source = source
 		preparation.hasSource = true
 		if cfg.OnSource != nil {
@@ -2573,7 +2586,7 @@ func normalizeContext(ctx context.Context) context.Context {
 // permission and returns a PipeWire node ID, an fd for the portal's PipeWire remote,
 // the retained portal session (which must stay open for capture and retries), and a
 // fresh restore token when the portal grants persistence.
-func requestScreencast(ctx context.Context, restoreToken string, showCursor bool, dimensions *[2]int, onSource func(SourceInfo)) (uint32, *os.File, pipeWirePortalSession, string, error) {
+func requestScreencast(ctx context.Context, portalOnly bool, restoreToken string, showCursor bool, dimensions *[2]int, onSource func(SourceInfo)) (uint32, *os.File, pipeWirePortalSession, string, error) {
 	ctx = normalizeContext(ctx)
 	conn, err := dbus.ConnectSessionBus()
 	if err != nil {
@@ -2659,7 +2672,23 @@ func requestScreencast(ctx context.Context, restoreToken string, showCursor bool
 		"multiple":     dbus.MakeVariant(false),
 		"cursor_mode":  dbus.MakeVariant(cursorMode),
 	}
-	if portalVersion >= 4 {
+	if portalOnly {
+		sourceCtx, cancelSources := context.WithTimeout(ctx, portalMethodTimeout)
+		call := portalObject.CallWithContext(sourceCtx, "org.freedesktop.DBus.Properties.Get", 0,
+			portalScreenCastInterface, "AvailableSourceTypes")
+		cancelSources()
+		var available dbus.Variant
+		if err := call.Store(&available); err != nil {
+			return 0, nil, nil, "", fmt.Errorf("read portal source types: %w", err)
+		}
+		supported, ok := available.Value().(uint32)
+		supported &= 3 // MONITOR=1, WINDOW=2
+		if !ok || supported == 0 {
+			return 0, nil, nil, "", fmt.Errorf("the screencast portal offers no monitor or window sources")
+		}
+		selectOpts["types"] = dbus.MakeVariant(supported)
+		// Omit persistence options so the chooser asks for consent each time.
+	} else if portalVersion >= 4 {
 		selectOpts["persist_mode"] = dbus.MakeVariant(uint32(2))
 		if restoreToken != "" {
 			selectOpts["restore_token"] = dbus.MakeVariant(restoreToken)
@@ -2716,7 +2745,7 @@ func requestScreencast(ctx context.Context, restoreToken string, showCursor bool
 	}
 
 	newRestoreToken := ""
-	if variant, ok := startResult["restore_token"]; ok {
+	if variant, ok := startResult["restore_token"]; ok && !portalOnly {
 		value, ok := variant.Value().(string)
 		if !ok {
 			return 0, nil, nil, "", fmt.Errorf("unexpected restore token type: %T", variant.Value())
