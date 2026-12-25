@@ -5,7 +5,21 @@ foreground, video-only mirroring on Wayland. It uses PipeWire and the
 ScreenCast portal to ask for a monitor or window each session. The only
 extra permission is network access for discovery and streaming.
 
-## Build and install
+## Test a GitHub Actions build
+
+Open the **Flatpak** workflow run for the commit you want to test. Download
+`doubletake.flatpak` under **Artifacts** and run these commands in the
+download directory. Flatpak can fetch the runtime from Flathub.
+
+```sh
+flatpak install --user ./doubletake.flatpak
+flatpak run io.github.omarroth.doubletake -version
+```
+
+You can check the version and help from X11. Use a Wayland session with
+PipeWire and a ScreenCast portal for mirroring.
+
+## Build from source
 
 Install Flatpak and flatpak-builder, then configure Flathub as a per-user
 remote. Run these commands from the repository root.
