@@ -40,13 +40,11 @@ modules:
         path: patches/0003-go-security-updates.patch
       - modules/go-sources.json
       - type: file
-        path: modules/build-lock.json
-      - type: file
         path: scripts/build-source.sh
       - type: file
         path: scripts/doubletake
       - type: file
-        path: tests/portal_policy_test.go
+        path: testdata/portal_policy_test.go
         dest: internal/airplay
       - type: file
         path: io.github.omarroth.doubletake.metainfo.xml

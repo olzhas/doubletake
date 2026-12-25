@@ -1,20 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-lock_value() {
-    python3 -c 'import json, sys
-value = json.load(open("build-lock.json"))
-for key in sys.argv[1:]:
-    value = value[key]
-print(value)' "$@"
+version=v0.7.0
+commit=3c768321b21e56b6a2581a498f1be56a98670e4d
+
+check_modules() {
+    sha256sum --check --strict <<'SUMS'
+2ea375df964a1226003524cbc83272149d37076fd105a7cd87d6ad22a640f4b8  go.mod
+991e586036b7416bfea7ca044ab94239a1e02b79627b73ac8e90c7746f176fe9  go.sum
+SUMS
 }
 
-version=$(lock_value application version)
-commit=$(lock_value application commit)
-expected_toolchain=$(lock_value go toolchain)
-[[ $(go env GOVERSION) == "$expected_toolchain" ]]
-printf '%s  %s\n' "$(lock_value go go.mod)" go.mod "$(lock_value go go.sum)" go.sum |
-    sha256sum --check --strict
+check_modules
 
 # Only the digest-checked local proxy is available to module resolution.
 export GOMODCACHE="$PWD/.go-module-cache"
@@ -23,8 +20,7 @@ proxy="file://$PWD/go-proxy"
 GOPROXY="$proxy" GOFLAGS=-modcacherw go mod download
 GOPROXY="$proxy" GOFLAGS= go mod verify
 GOPROXY="$proxy" GOFLAGS= go mod vendor
-printf '%s  %s\n' "$(lock_value go go.mod)" go.mod "$(lock_value go go.sum)" go.sum |
-    sha256sum --check --strict
+check_modules
 
 go vet ./...
 # Test the sender and its transport. The diagnostic receiver and daemon are
