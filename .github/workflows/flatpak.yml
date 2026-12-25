@@ -1,0 +1,70 @@
+name: Flatpak
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/flatpak.yml
+      - packaging/flatpak/**
+      - cmd/**
+      - internal/**
+      - go.mod
+      - go.sum
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flatpak-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and test x86_64 bundle
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      APP_ID: io.github.omarroth.doubletake
+      FLATHUB: https://dl.flathub.org/repo/flathub.flatpakrepo
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Install Flatpak tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder dbus-daemon xvfb xauth
+          flatpak remote-add --user --if-not-exists flathub "$FLATHUB"
+          flatpak install --user --noninteractive --no-related flathub \
+            org.freedesktop.Platform//26.08 org.freedesktop.Sdk//26.08 \
+            org.freedesktop.Sdk.Extension.golang//26.08 \
+            org.freedesktop.Platform.codecs-extra//26.08-extra
+
+      - name: Build, test and export the sender
+        run: |
+          packaging/flatpak/build.sh --disable-rofiles-fuse \
+            --default-branch=stable --repo=artifacts/repo
+          flatpak build-bundle --runtime-repo="$FLATHUB" \
+            artifacts/repo artifacts/doubletake.flatpak "$APP_ID" stable
+
+      - name: Install the bundle and check its version
+        run: |
+          dbus-run-session -- flatpak install --user --noninteractive \
+            --no-related ./artifacts/doubletake.flatpak
+          dbus-run-session -- flatpak run --user "$APP_ID" -version | grep -F "$(git rev-parse --short=12 HEAD)"
+          sha256sum artifacts/doubletake.flatpak
+
+      - name: Check X11 capture and encoding on a virtual display
+        run: |
+          xvfb-run -a dbus-run-session -- flatpak run --user --socket=x11 \
+            --env=XDG_SESSION_TYPE=x11 "$APP_ID" -check-capture
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: artifacts/doubletake.flatpak
+          archive: false
+          if-no-files-found: error

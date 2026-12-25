@@ -1,0 +1,24 @@
+#!/bin/sh
+set -eu
+
+# Pass Flatpak's display and authentication paths only for X11 sessions.
+if [ "${XDG_SESSION_TYPE:-}" != x11 ]; then
+    unset DISPLAY XAUTHORITY
+fi
+exec /usr/bin/env -i \
+    "PATH=/app/bin:/usr/bin" \
+    "HOME=${HOME:?}" \
+    "LANG=${LANG:-C.UTF-8}" \
+    "TERM=${TERM:-dumb}" \
+    "XDG_SESSION_TYPE=${XDG_SESSION_TYPE:-}" \
+    "DISPLAY=${DISPLAY:-}" \
+    "XAUTHORITY=${XAUTHORITY:-}" \
+    "GST_PLUGIN_PATH=/app/lib/gstreamer-1.0" \
+    "XDG_CONFIG_HOME=${XDG_CONFIG_HOME:?}" \
+    "XDG_CACHE_HOME=${XDG_CACHE_HOME:?}" \
+    "XDG_DATA_HOME=${XDG_DATA_HOME:?}" \
+    "XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:?}" \
+    "DBUS_SESSION_BUS_ADDRESS=${DBUS_SESSION_BUS_ADDRESS:-}" \
+    "GST_PLUGIN_SYSTEM_PATH=${GST_PLUGIN_SYSTEM_PATH:-/usr/lib/x86_64-linux-gnu/gstreamer-1.0}" \
+    "LD_LIBRARY_PATH=${LD_LIBRARY_PATH:-}" \
+    /app/libexec/doubletake/doubletake "$@"
