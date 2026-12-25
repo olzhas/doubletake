@@ -4,14 +4,15 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>LGPL-3.0-or-later</project_license>
   <name>Doubletake</name>
-  <summary>Mirror a Wayland monitor or window to an AirPlay receiver</summary>
+  <summary>Mirror your desktop to an AirPlay receiver</summary>
   <developer id="io.github.omarroth">
     <name>Omar Roth</name>
   </developer>
   <description>
     <p>
-      Doubletake sends video from a Wayland desktop to a compatible AirPlay
-      receiver. Select a monitor or window in the desktop screen sharing dialog.
+      Doubletake sends video from a Wayland or X11 desktop to an AirPlay
+      receiver. On Wayland, choose a monitor or window in the sharing dialog.
+      On X11, grant display access at launch to mirror your desktop.
       Use the terminal to find a receiver, connect, and enter a pairing code.
     </p>
     <p>

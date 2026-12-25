@@ -1,9 +1,8 @@
 # Doubletake Flatpak
 
 This experimental x86_64 Linux package builds the current Git commit for
-foreground, video-only mirroring on Wayland. It uses PipeWire and the
-ScreenCast portal to ask for a monitor or window each session. The only
-extra permission is network access for discovery and streaming.
+foreground, video-only mirroring on Wayland and X11. By default it requests
+only network access for discovery and streaming.
 
 ## Test a GitHub Actions build
 
@@ -16,8 +15,34 @@ flatpak install --user ./doubletake.flatpak
 flatpak run io.github.omarroth.doubletake -version
 ```
 
-You can check the version and help from X11. Use a Wayland session with
-PipeWire and a ScreenCast portal for mirroring.
+## X11
+
+Grant X11 access for one run with `--socket=x11`. This gives the app access
+to the X display without a desktop chooser. Doubletake tries to capture
+the primary monitor. If it cannot determine the monitor geometry, it can
+capture the entire X screen across multiple monitors.
+
+The first command tests capture and encoding locally, then exits without
+connecting to a receiver. The second starts mirroring.
+
+```sh
+flatpak run --socket=x11 io.github.omarroth.doubletake -check-capture
+flatpak run --socket=x11 io.github.omarroth.doubletake -target RECEIVER_IP
+```
+
+## Wayland
+
+Select a monitor or window in the ScreenCast portal dialog each session.
+This requires PipeWire and a working portal backend.
+
+```sh
+flatpak run io.github.omarroth.doubletake -check-capture
+flatpak run io.github.omarroth.doubletake -target RECEIVER_IP
+```
+
+On either desktop, omit `-target` to discover receivers. Enter the pairing
+code when prompted and press Ctrl+C to stop. Pairing keys stay in the
+app's config directory. Real receiver compatibility is unverified.
 
 ## Build from source
 
@@ -34,14 +59,3 @@ The script stages the committed sources and manifest from `HEAD` under
 the pinned Go modules and runs the build and sender tests offline with the
 Freedesktop 26.08 SDK. The `flatpak` build tag enables the video-only CLI.
 The codec extension provides the default software H.264 encoder.
-
-## Mirror a screen
-
-```sh
-flatpak run io.github.omarroth.doubletake -help
-flatpak run io.github.omarroth.doubletake -target RECEIVER_IP
-```
-
-Omit `-target` to discover receivers. Enter the pairing code when prompted
-and press Ctrl+C to stop. Pairing keys stay in the app's config directory.
-Real receiver compatibility is unverified.

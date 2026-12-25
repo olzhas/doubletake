@@ -6,11 +6,40 @@ sdk-extensions:
   - org.freedesktop.Sdk.Extension.golang
 command: doubletake
 
-# The default Flatpak D-Bus proxy permits access to desktop portals.
+# Portal access is implicit. X11 users grant --socket=x11 per invocation.
 finish-args:
   - --share=network
 
 modules:
+  # The runtime supplies GStreamer but omits its X11 capture plugin.
+  # Build without MIT-SHM so capture works without sharing the host IPC namespace.
+  - name: ximagesrc
+    buildsystem: simple
+    build-commands:
+      - >-
+        meson setup build --prefix=/app --wrap-mode=nodownload
+        -Dauto_features=disabled -Dximagesrc=enabled -Dximagesrc-xfixes=enabled
+        -Dximagesrc-xshm=disabled
+      - meson compile -C build gstximagesrc
+      - install -Dm755 build/sys/ximage/libgstximagesrc.so /app/lib/gstreamer-1.0/libgstximagesrc.so
+      - install -Dm644 COPYING /app/share/licenses/gst-plugins-good/COPYING
+    sources:
+      - type: archive
+        url: https://gstreamer.freedesktop.org/src/gst-plugins-good/gst-plugins-good-1.28.6.tar.xz
+        sha256: b0c620a4b18b6ee931b4c43bbf1760d308666dc37f730a7e7f1ad327e59ce2df
+
+  # The sender queries xrandr to crop multi-monitor desktops to the primary output.
+  - name: xrandr
+    buildsystem: autotools
+    post-install:
+      - install -Dm644 COPYING /app/share/licenses/xrandr/COPYING
+    cleanup:
+      - /share/man
+    sources:
+      - type: archive
+        url: https://www.x.org/releases/individual/app/xrandr-1.5.3.tar.xz
+        sha256: f8dd7566adb74147fab9964680b6bbadee87cf406a7fcff51718a5e6949b841c
+
   - name: doubletake
     only-arches:
       - x86_64
