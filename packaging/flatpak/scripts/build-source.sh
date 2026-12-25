@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-version=v0.7.0
-commit=3c768321b21e56b6a2581a498f1be56a98670e4d
+read -r version commit < source-version
 
 check_modules() {
     sha256sum --check --strict <<'SUMS'

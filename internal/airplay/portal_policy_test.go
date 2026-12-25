@@ -1,4 +1,3 @@
-// This test is copied into upstream's internal/airplay package by the manifest.
 package airplay
 
 import (
@@ -10,7 +9,7 @@ import (
 	"github.com/godbus/dbus/v5"
 )
 
-func TestFlatpakPortalUsesFreshConsent(t *testing.T) {
+func TestPortalOnlyUsesFreshConsent(t *testing.T) {
 	service, _ := startPrivatePortalBus(t)
 	dummy, err := os.Open("/dev/null")
 	if err != nil {
@@ -18,7 +17,7 @@ func TestFlatpakPortalUsesFreshConsent(t *testing.T) {
 	}
 	defer dummy.Close()
 
-	portal := &flatpakPortalMock{
+	portal := &portalOnlyMock{
 		conn: service, remote: dummy, selections: make(chan map[string]dbus.Variant, 2),
 	}
 	if err := service.Export(portal, portalObjectPath, portalScreenCastInterface); err != nil {
@@ -57,7 +56,7 @@ func TestFlatpakPortalUsesFreshConsent(t *testing.T) {
 	}
 }
 
-type flatpakPortalMock struct {
+type portalOnlyMock struct {
 	conn       *dbus.Conn
 	remote     *os.File
 	selections chan map[string]dbus.Variant
@@ -65,7 +64,7 @@ type flatpakPortalMock struct {
 	cancel     atomic.Bool
 }
 
-func (p *flatpakPortalMock) Get(_ string, property string) (dbus.Variant, *dbus.Error) {
+func (p *portalOnlyMock) Get(_ string, property string) (dbus.Variant, *dbus.Error) {
 	switch property {
 	case "version":
 		return dbus.MakeVariant(uint32(5)), nil
@@ -76,20 +75,20 @@ func (p *flatpakPortalMock) Get(_ string, property string) (dbus.Variant, *dbus.
 	}
 }
 
-func (p *flatpakPortalMock) CreateSession(sender dbus.Sender, options map[string]dbus.Variant) (dbus.ObjectPath, *dbus.Error) {
-	session := flatpakPortalPath(portalSessionPathPrefix, sender, options["session_handle_token"])
+func (p *portalOnlyMock) CreateSession(sender dbus.Sender, options map[string]dbus.Variant) (dbus.ObjectPath, *dbus.Error) {
+	session := portalOnlyPath(portalSessionPathPrefix, sender, options["session_handle_token"])
 	if err := p.conn.Export(&portalCloseRecorder{}, session, portalSessionInterface); err != nil {
 		return "", dbus.MakeFailedError(err)
 	}
 	return p.respond(sender, options, 0, map[string]dbus.Variant{"session_handle": dbus.MakeVariant(session)})
 }
 
-func (p *flatpakPortalMock) SelectSources(sender dbus.Sender, _ dbus.ObjectPath, options map[string]dbus.Variant) (dbus.ObjectPath, *dbus.Error) {
+func (p *portalOnlyMock) SelectSources(sender dbus.Sender, _ dbus.ObjectPath, options map[string]dbus.Variant) (dbus.ObjectPath, *dbus.Error) {
 	p.selections <- options
 	return p.respond(sender, options, 0, map[string]dbus.Variant{})
 }
 
-func (p *flatpakPortalMock) Start(sender dbus.Sender, _ dbus.ObjectPath, _ string, options map[string]dbus.Variant) (dbus.ObjectPath, *dbus.Error) {
+func (p *portalOnlyMock) Start(sender dbus.Sender, _ dbus.ObjectPath, _ string, options map[string]dbus.Variant) (dbus.ObjectPath, *dbus.Error) {
 	if p.cancel.Load() {
 		return p.respond(sender, options, 1, map[string]dbus.Variant{})
 	}
@@ -103,20 +102,20 @@ func (p *flatpakPortalMock) Start(sender dbus.Sender, _ dbus.ObjectPath, _ strin
 	})
 }
 
-func (p *flatpakPortalMock) OpenPipeWireRemote(_ dbus.ObjectPath, _ map[string]dbus.Variant) (dbus.UnixFD, *dbus.Error) {
+func (p *portalOnlyMock) OpenPipeWireRemote(_ dbus.ObjectPath, _ map[string]dbus.Variant) (dbus.UnixFD, *dbus.Error) {
 	p.opens.Add(1)
 	return dbus.UnixFD(p.remote.Fd()), nil
 }
 
-func (p *flatpakPortalMock) respond(sender dbus.Sender, options map[string]dbus.Variant, code uint32, result map[string]dbus.Variant) (dbus.ObjectPath, *dbus.Error) {
-	request := flatpakPortalPath(portalRequestPathPrefix, sender, options["handle_token"])
+func (p *portalOnlyMock) respond(sender dbus.Sender, options map[string]dbus.Variant, code uint32, result map[string]dbus.Variant) (dbus.ObjectPath, *dbus.Error) {
+	request := portalOnlyPath(portalRequestPathPrefix, sender, options["handle_token"])
 	if err := p.conn.Emit(request, portalRequestInterface+".Response", code, result); err != nil {
 		return "", dbus.MakeFailedError(err)
 	}
 	return request, nil
 }
 
-func flatpakPortalPath(prefix dbus.ObjectPath, sender dbus.Sender, token dbus.Variant) dbus.ObjectPath {
+func portalOnlyPath(prefix dbus.ObjectPath, sender dbus.Sender, token dbus.Variant) dbus.ObjectPath {
 	client := strings.ReplaceAll(strings.TrimPrefix(string(sender), ":"), ".", "_")
 	return dbus.ObjectPath(string(prefix) + "/" + client + "/" + token.Value().(string))
 }

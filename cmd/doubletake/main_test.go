@@ -150,10 +150,10 @@ func TestParseVideoTarget(t *testing.T) {
 
 func TestReadCredentialPreservesPasswordAndEmptyInput(t *testing.T) {
 	reader := bufio.NewReader(strings.NewReader("password with spaces\n\n"))
-	if got := readCredential(reader, ""); got != "password with spaces" {
+	if got := readCredential(t.Context(), reader, ""); got != "password with spaces" {
 		t.Fatalf("password = %q, want %q", got, "password with spaces")
 	}
-	if got := readCredential(reader, ""); got != "" {
+	if got := readCredential(t.Context(), reader, ""); got != "" {
 		t.Fatalf("blank password choice = %q, want empty", got)
 	}
 }
